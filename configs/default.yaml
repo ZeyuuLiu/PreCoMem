@@ -1,0 +1,78 @@
+# Default configuration for PreCoMem.
+# Default hyperparameters for the reference configuration.
+
+backbone:
+  provider: openai
+  model: gpt-4o-mini
+  temperature: 0.0
+  max_tokens: 1024
+  request_timeout: 60
+  max_retries: 6
+
+embedding:
+  provider: huggingface
+  model: Qwen/Qwen3-Embedding-0.6B
+  device: auto                # cuda | cpu | mps | auto
+  batch_size: 32
+  max_seq_len: 512
+  normalize: true
+  dim: 1024
+
+nli:
+  model: cross-encoder/nli-deberta-v3-base
+  device: auto
+  temperature: 1.0            # learned with calibrate_nli.py on MNLI matched dev
+  batch_size: 16
+
+retrieval:
+  top_k: 10
+  alpha:
+    semantic: 0.4
+    bm25: 0.4
+    topic: 0.2
+  bm25_k1: 1.5
+  bm25_b: 0.75
+  candidate_pool: 100
+  short_term_window: 6
+  episodic_capacity: 20000
+
+surprisal:
+  lambda: 0.5
+  reliability_eps: 1.0e-9
+
+gate:
+  theta_low: 0.2
+  theta_high: 0.6
+  adaptive: false             # set true to enable PreCoMem(DT)
+  adaptive_window: 50
+  adaptive_alpha: [0.5, 0.3, 0.2]
+  adaptive_low_range: [0.10, 0.35]
+  adaptive_high_range: [0.40, 0.80]
+  adaptive_ema: 0.1
+
+operators:
+  maintain:
+    eta_min: 0.05
+    eta_max: 1.0
+  profile:
+    explicit_min: 0.60
+    explicit_max: 0.70
+    latent_min: 0.50
+    latent_max: 0.59
+  correct:
+    beta: 1.0
+
+lifecycle:
+  promote_threshold: 0.80
+  hypothesis_prune: 0.10
+  decay_gamma: 0.05
+  fact_min_floor: 0.0          # facts are softly decayed; never hard-deleted
+  fact_optional_prune: null    # set to a small value (e.g. 0.05) for A1 ablation
+
+evaluation:
+  primary_judge: gpt-4.1-mini
+  aux_judges:
+    - gemini-2.5-flash
+    - gemini-2.5-flash
+  seeds: [13, 42, 1234]
+  num_workers: 4
